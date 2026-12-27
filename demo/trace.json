@@ -1,0 +1,49 @@
+{
+  "steps": [
+    {
+      "heading": "Two views, one impression",
+      "detail": "Mount two consumers of the same experiment in Vue 3.",
+      "lines": [
+        "Mounted buttons  2",
+        "Button 1         A   offer=false   amount=0",
+        "Button 2         A   offer=false   amount=0",
+        "Event log        PING A"
+      ]
+    },
+    {
+      "heading": "One view stays live",
+      "detail": "Remove a component and change the flag and amount. No new PING.",
+      "lines": [
+        "Mounted buttons  1",
+        "Button 1         A   offer=true   amount=42",
+        "Event log        PING A"
+      ]
+    },
+    {
+      "heading": "Click before the DOM updates",
+      "detail": "Core has selected B. The button still shows A, so this click reports A.",
+      "lines": [
+        "Mounted buttons  1",
+        "Button 1         A   offer=true   amount=42",
+        "Event log        PING A  >  ACT A"
+      ]
+    },
+    {
+      "heading": "Click after the DOM updates",
+      "detail": "Wait for Vue to render B, then click the same button.",
+      "lines": [
+        "Mounted buttons  1",
+        "Button 1         B   offer=true   amount=42",
+        "Event log        PING A  >  ACT A  >  PING B  >  ACT B"
+      ]
+    },
+    {
+      "heading": "Unmount the app",
+      "detail": "Another change after unmount leaves the event log untouched.",
+      "lines": [
+        "Mounted buttons  0",
+        "Event log        PING A  >  ACT A  >  PING B  >  ACT B"
+      ]
+    }
+  ]
+}
