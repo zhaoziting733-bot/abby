@@ -13,5 +13,6 @@ onActivated(() => visits.value++);
     <h1>Offer</h1>
     <p>Flags {{ flag }}. Amount {{ price }}. Visits {{ visits }}.</p>
     <button @click="onAct">Choose {{ variant ?? "pending" }}</button>
+    <ChildOffer v-if="variant === 'B'" />
   </main>
 </template>

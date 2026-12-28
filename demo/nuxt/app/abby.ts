@@ -1,6 +1,6 @@
 import { createAbby } from "@tryabby/vue";
 export const abby = createAbby({
-  projectId: "nuxt-after-review-24",
+  projectId: "nuxt-after-child-24",
   apiUrl: "http://127.0.0.1:1/",
   environments: ["test"],
   currentEnvironment: "test",

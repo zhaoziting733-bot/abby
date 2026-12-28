@@ -1,12 +1,12 @@
 # Nuxt cached page reproduction
 
-This small check for [Abby #245](https://github.com/tryabby/abby/pull/245) exercises a real Nuxt production build. There are two pages sharing one app-scoped client. The offer page keeps its own activation counter. The away page reads the offer's retained computed value through a client-only probe so a second exposure cannot be attributed to the observer.
+This small check for [Abby #245](https://github.com/tryabby/abby/pull/245) exercises a real Nuxt production build. There are two pages sharing one app-scoped client. The offer page keeps its own activation counter. The away page reads the offer's retained computed value through a client-only probe without creating its own experiment subscription. When the variant becomes B, the hidden offer also mounts a child that calls `useAbby`.
 
 The app starts from initial data. A local recorder replaces HTTP event submission. No Abby account is needed. The experiment uses normal cookie persistence, so start with a fresh browser profile for each comparison.
 
 ## Run
 
-Use Node 22 and pnpm 9.9.0. From a checkout of [830c3e1](https://github.com/zhaoziting733-bot/abby/tree/830c3e1bf7cc53119770df4e7e9487fdfe9295ff) with this evidence branch in a sibling directory called `abby-evidence`, run the following commands. Keeping the demo in a separate temporary directory lets npm resolve the two locally packed libraries outside the workspace.
+Use Node 22 and pnpm 9.9.0. From a checkout of [21d4727](https://github.com/zhaoziting733-bot/abby/tree/21d47271dc32c1da495358ba04047bff9db1e6f6) with this evidence branch in a sibling directory called `abby-evidence`, run the following commands. Keeping the demo in a separate temporary directory lets npm resolve the two locally packed libraries outside the workspace.
 
 ```sh
 set -eu
@@ -29,11 +29,12 @@ Open http://127.0.0.1:42862/ and let the first page finish mounting. The visible
 | --- | --- | --- |
 | Open the offer | Choose A, amount 27, visits 1 | PING A |
 | Click Choose A and follow Away page | Hidden offer A | ACT A |
-| Click Switch to B | Hidden offer B | None |
+| Click Switch to B | Hidden offer B and Hidden child B | None |
+| Click Invoke hidden child | Both still B | None |
 | Follow Offer page | Choose B, amount 99, visits 2 | PING B |
-| Click Choose B and follow Away page | Hidden offer B | ACT B |
+| Click Child B and follow Away page | Hidden offer B | ACT B |
 | Follow Offer page again | Choose B, amount 99, visits 3 | PING B |
 
-On ebd6ce3, the switch to B triggered a premature impression. On 477d50a, the hidden page correctly stopped tracking, but the retained assignment read as pending. The run on 830c3e1 kept it current and emitted nothing on the hidden switch. This tests cached routing, reactivity and event order. It does not exercise the hosted API.
+For a focused comparison, start a fresh session and go directly to Away page without clicking Choose A. Click Switch to B, then Invoke hidden child. On 830c3e1 the parent retained the correct value, but the newly mounted child produced `PING B` and its hidden callback sent `ACT B`. On 21d4727 the list stayed at `PING A` until the return to Offer page. Clicking Child B there gave the final list `PING A / PING B / ACT B`. This tests cached routing, reactivity and event order. It does not exercise the hosted API.
 
 Developed and tested with OpenAI Codex assistance.

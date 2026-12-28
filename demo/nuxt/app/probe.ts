@@ -1,1 +1,1 @@
-export const probe: { read?: () => string | undefined } = {};
+export const probe: { act?: () => void; read?: () => string | undefined } = {};
