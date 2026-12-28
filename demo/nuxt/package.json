@@ -1,0 +1,11 @@
+{
+  "name": "abby-nuxt-check",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "nuxt": "4.7.1",
+    "vue": "3.5.48",
+    "@tryabby/core": "file:./tryabby-core-7.0.1.tgz",
+    "@tryabby/vue": "file:./tryabby-vue-0.0.0.tgz"
+  }
+}
